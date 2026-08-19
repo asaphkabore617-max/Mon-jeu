@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Bird Runner</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+#game {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(#65d5ff, #e9fbff);
+}
+
+/* =========================
+   INTERFACE
+========================= */
+
+#ui {
+    position: absolute;
+    top: 12px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    z-index: 100;
+}
+
+.info {
+    background: rgba(255,255,255,0.85);
+    padding: 8px 14px;
+    border-radius: 15px;
+    font-weight: bold;
+}
+
+/* =========================
+   BOUTONS
+========================= */
+
+.menuButton {
+    position: absolute;
+    right: 10px;
+    z-index: 150;
+    border: none;
+    background: white;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+#customButton {
+    top: 60px;
+}
+
+#scoresButton {
+    top: 105px;
+}
+
+/* =========================
+   OISEAU
+========================= */
+
+#bird {
+    position: absolute;
+    width: 48px;
+    height: 38px;
+    background: #ffd21f;
+    border-radius: 50%;
+    z-index: 20;
+}
+
+#birdEye {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: black;
+    border-radius: 50%;
+    right: 8px;
+    top: 7px;
+}
+
+#birdBeak {
+    position: absolute;
+    right: -10px;
+    top: 14px;
+    width: 15px;
+    height: 10px;
+    background: orange;
+    clip-path: polygon(0 0,100% 50%,0 100%);
+}
+
+#wing {
+    position: absolute;
+    left: 8px;
+    top: 18px;
+    width: 22px;
+    height: 13px;
+    background: #e6a900;
+    border-radius: 50%;
+}
+
+/* =========================
+   OBSTACLES
+========================= */
+
+.obstacle {
+    position: absolute;
+    width: 55px;
+    background: #35a853;
+    z-index: 10;
+}
+
+.spikeDown {
+    position: absolute;
+    left: 0;
+    bottom: -18px;
+    width: 0;
+    height: 0;
+    border-left: 27px solid transparent;
+    border-right: 27px solid transparent;
+    border-top: 18px solid #267a3b;
+}
+
+.spikeUp {
+    position: absolute;
+    left: 0;
+    top: -18px;
+    width: 0;
+    height: 0;
+    border-left: 27px solid transparent;
+    border-right: 27px solid transparent;
+    border-bottom: 18px solid #267a3b;
+}
+
+/* =========================
+   MESSAGE DEPART
+========================= */
+
+#startMessage {
+    position: absolute;
+    bottom: 50px;
+    width: 100%;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #222;
+    z-index: 50;
+}
+
+/* =========================
+   GAME OVER
+========================= */
+
+#gameOver {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.65);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+#gameOver h1 {
+    font-size: 50px;
+    margin-bottom: 12px;
+}
+
+#finalScore {
+    font-size: 20px;
+    margin-bottom: 25px;
+}
+
+#restart {
+    border: none;
+    background: #ffca28;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* =========================
+   MENUS
+========================= */
+
+.popup {
+    display: none;
+    position: absolute;
+    z-index: 500;
+    width: 90%;
+    max-width: 360px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 22px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+.popup h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.colorRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+    font-weight: bold;
+}
+
+.colorPicker {
+    width: 60px;
+    height: 40px;
+    border: none;
+}
+
+.closeButton {
+    display: block;
+    margin: 20px auto 0;
+    border: none;
+    background: #333;
+    color: white;
+    padding: 11px 25px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+/* =========================
+   SCORES
+========================= */
+
+#scoresList {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.scoreRow {
+    display: flex;
+    justify-content: space-between;
+    background: #f1f1f1;
+    padding: 11px;
+    margin-bottom: 7px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+#clearScores {
+    display: block;
+    margin: 15px auto 0;
+    border: none;
+    background: #e53935;
+    color: white;
+    padding: 9px 16px;
+    border-radius: 9px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <!-- INTERFACE -->
+    <div id="ui">
+        <div class="info" id="time">⏱️ 0.0 s</div>
+        <div class="info" id="score">🏆 0</div>
+    </div>
+
+    <!-- BOUTONS -->
+    <button class="menuButton" id="customButton">
+        🎨 Couleurs
+    </button>
+
+    <button class="menuButton" id="scoresButton">
+        🏆 Scores
+    </button>
+
+    <!-- OISEAU -->
+    <div id="bird">
+        <div id="birdEye"></div>
+        <div id="birdBeak"></div>
+        <div id="wing"></div>
+    </div>
+
+    <div id="startMessage">
+        👆 Touche l'écran pour commencer
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameOver">
+        <h1>PERDU !</h1>
+        <div id="finalScore"></div>
+        <button id="restart">🔄 RECOMMENCER</button>
+    </div>
+
+    <!-- MENU COULEURS -->
+    <div class="popup" id="colorMenu">
+
+        <h2>🎨 Personnalisation</h2>
+
+        <div class="colorRow">
+            <span>🐦 Oiseau</span>
+            <input
+                class="colorPicker"
+                type="color"
+                id="birdColor"
+                value="#ffd21f">
+        </div>
+
+        <div class="colorRow">
+            <span>🌵 Obstacles</span>
+            <input
+                class="colorPicker"
+                type="color"
+                id="obstacleColor"
+                value="#35a853">
+        </div>
+
+        <button class="closeButton" id="closeColor">
+            ✅ Terminer
+        </button>
+
+    </div>
+
+    <!-- MENU SCORES -->
+    <div class="popup" id="scoreMenu">
+
+        <h2>🏆 Meilleurs scores</h2>
+
+        <div id="scoresList"></div>
+
+        <button id="clearScores">
+            🗑️ Effacer les scores
+        </button>
+
+        <button class="closeButton" id="closeScores">
+            ✅ Fermer
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const game = document.getElementById("game");
+const bird = document.getElementById("bird");
+
+const timeText = document.getElementById("time");
+const scoreText = document.getElementById("score");
+
+const gameOver = document.getElementById("gameOver");
+const finalScore = document.getElementById("finalScore");
+const restart = document.getElementById("restart");
+
+const startMessage = document.getElementById("startMessage");
+
+const colorMenu = document.getElementById("colorMenu");
+const scoreMenu = document.getElementById("scoreMenu");
+
+const customButton = document.getElementById("customButton");
+const scoresButton = document.getElementById("scoresButton");
+
+const closeColor = document.getElementById("closeColor");
+const closeScores = document.getElementById("closeScores");
+
+const birdColor = document.getElementById("birdColor");
+const obstacleColor = document.getElementById("obstacleColor");
+
+const scoresList = document.getElementById("scoresList");
+const clearScores = document.getElementById("clearScores");
+
+
+/* =========================================
+   VARIABLES
+========================================= */
+
+let birdX = 0;
+let birdY = 0;
+
+let velocity = 0;
+
+let running = false;
+let finished = false;
+
+let lastTime = 0;
+
+let elapsed = 0;
+let score = 0;
+
+let speed = 2.5;
+let obstacleTimer = 0;
+
+let obstacles = [];
+
+
+/* =========================================
+   COULEURS SAUVEGARDEES
+========================================= */
+
+const oldBirdColor =
+    localStorage.getItem("birdColor");
+
+const oldObstacleColor =
+    localStorage.getItem("obstacleColor");
+
+if (oldBirdColor) {
+    birdColor.value = oldBirdColor;
+}
+
+if (oldObstacleColor) {
+    obstacleColor.value = oldObstacleColor;
+}
+
+function updateBirdColor() {
+
+    bird.style.background =
+        birdColor.value;
+
+    localStorage.setItem(
+        "birdColor",
+        birdColor.value
+    );
+}
+
+function updateObstacleColors() {
+
+    document
+        .querySelectorAll(".obstacle")
+        .forEach(function(obstacle) {
+
+            obstacle.style.background =
+                obstacleColor.value;
+        });
+
+    localStorage.setItem(
+        "obstacleColor",
+        obstacleColor.value
+    );
+}
+
+birdColor.addEventListener("input", function() {
+    updateBirdColor();
+});
+
+obstacleColor.addEventListener("input", function() {
+    updateObstacleColors();
+});
+
+
+/* =========================================
+   MENUS
+========================================= */
+
+customButton.addEventListener("click", function(e) {
+
+    e.stopPropagation();
+
+    colorMenu.style.display = "block";
+});
+
+closeColor.addEventListener("click", function(e) {
+
+    e.stopPropagation();
+
+    colorMenu.style.display = "none";
+});
+
+scoresButton.addEventListener("click", function(e) {
+
+    e.stopPropagation();
+
+    showScores();
+
+    scoreMenu.style.display = "block";
+});
+
+closeScores.addEventListener("click", function(e) {
+
+    e.stopPropagation();
+
+    scoreMenu.style.display = "none";
+});
+
+
+/* =========================================
+   TOUCHER L'ECRAN = SAUT
+========================================= */
+
+game.addEventListener("pointerdown", function(e) {
+
+    if (colorMenu.contains(e.target)) {
+        return;
+    }
+
+    if (scoreMenu.contains(e.target)) {
+        return;
+    }
+
+    if (e.target === customButton) {
+        return;
+    }
+
+    if (e.target === scoresButton) {
+        return;
+    }
+
+    if (e.target === restart) {
+        return;
+    }
+
+    jump();
+});
+
+
+/* =========================================
+   SAUT
+========================================= */
+
+function jump() {
+
+    if (finished) {
+        return;
+    }
+
+    if (!running) {
+        startGame();
+    }
+
+    velocity = -8.5;
+}
+
+
+/* =========================================
+   DEMARRER LE JEU
+========================================= */
+
+function startGame() {
+
+    if (running || finished) {
+        return;
+    }
+
+    running = true;
+
+    startMessage.style.display = "none";
+
+    lastTime = performance.now();
+
+    requestAnimationFrame(gameLoop);
+}
+
+
+/* =========================================
+   CREER UN OBSTACLE
+========================================= */
+
+function createObstacle() {
+
+    const height = game.clientHeight;
+
+    const gap = Math.max(150, height * 0.27);
+
+    const minHeight = 60;
+
+    const maxHeight =
+        height - gap - 60;
+
+    const topHeight =
+        minHeight +
+        Math.random() *
+        Math.max(1, maxHeight - minHeight);
+
+    const bottomHeight =
+        height - topHeight - gap;
+
+
+    /* OBSTACLE HAUT */
+
+    const top = document.createElement("div");
+
+    top.className = "obstacle";
+
+    top.style.height =
+        topHeight + "px";
+
+    top.style.top = "0px";
+
+    top.style.left =
+        game.clientWidth + "px";
+
+    top.style.background =
+        obstacleColor.value;
+
+
+    const topSpike =
+        document.createElement("div");
+
+    topSpike.className = "spikeDown";
+
+    top.appendChild(topSpike);
+
+    game.appendChild(top);
+
+
+    /* OBSTACLE BAS */
+
+    const bottom =
+        document.createElement("div");
+
+    bottom.className = "obstacle";
+
+    bottom.style.height =
+        bottomHeight + "px";
+
+    bottom.style.bottom = "0px";
+
+    bottom.style.left =
+        game.clientWidth + "px";
+
+    bottom.style.background =
+        obstacleColor.value;
+
+
+    const bottomSpike =
+        document.createElement("div");
+
+    bottomSpike.className = "spikeUp";
+
+    bottom.appendChild(bottomSpike);
+
+    game.appendChild(bottom);
+
+
+    obstacles.push({
+        top: top,
+        bottom: bottom,
+        x: game.clientWidth,
+        counted: false
+    });
+}
+
+
+/* =========================================
+   COLLISION
+========================================= */
+
+function collision(a, b) {
+
+    const A = a.getBoundingClientRect();
+    const B = b.getBoundingClientRect();
+
+    return !(
+        A.right < B.left ||
+        A.left > B.right ||
+        A.bottom < B.top ||
+        A.top > B.bottom
+    );
+}
+
+
+/* =========================================
+   FIN DU JEU
+========================================= */
+
+function endGame() {
+
+    if (finished) {
+        return;
+    }
+
+    running = false;
+    finished = true;
+
+    saveScore();
+
+    finalScore.innerHTML =
+        "🏆 Score : " + score +
+        "<br>⏱️ Temps : " +
+        elapsed.toFixed(1) + " s";
+
+    gameOver.style.display = "flex";
+}
+
+
+/* =========================================
+   BOUCLE PRINCIPALE
+========================================= */
+
+function gameLoop(now) {
+
+    if (!running) {
+        return;
+    }
+
+
+    let delta =
+        (now - lastTime) / 16.67;
+
+    delta = Math.min(delta, 2);
+
+    lastTime = now;
+
+
+    /* TEMPS */
+
+    elapsed += delta / 60;
+
+    timeText.textContent =
+        "⏱️ " +
+        elapsed.toFixed(1) +
+        " s";
+
+
+    /* VITESSE */
+
+    speed =
+        2.5 +
+        elapsed * 0.045;
+
+    if (speed > 7) {
+        speed = 7;
+    }
+
+
+    /* OISEAU */
+
+    velocity += 0.45 * delta;
+
+    birdY += velocity * delta;
+
+    bird.style.top =
+        birdY + "px";
+
+
+    /* LIMITE HAUT */
+
+    if (birdY < 0) {
+
+        birdY = 0;
+        velocity = 0;
+    }
+
+
+    /* LIMITE BAS */
+
+    if (
+        birdY + bird.offsetHeight >=
+        game.clientHeight
+    ) {
+
+        birdY =
+            game.clientHeight -
+            bird.offsetHeight;
+
+        endGame();
+        return;
+    }
+
+
+    /* CREATION OBSTACLES */
+
+    obstacleTimer += delta;
+
+    const spawnTime =
+        Math.max(
+            70,
+            120 - elapsed * 1.3
+        );
+
+    if (obstacleTimer >= spawnTime) {
+
+        createObstacle();
+
+        obstacleTimer = 0;
+    }
+
+
+    /* DEPLACEMENT */
+
+    for (
+        let i = obstacles.length - 1;
+        i >= 0;
+        i--
+    ) {
+
+        const obstacle =
+            obstacles[i];
+
+
+        obstacle.x -=
+            speed * delta;
+
+
+        obstacle.top.style.left =
+            obstacle.x + "px";
+
+        obstacle.bottom.style.left =
+            obstacle.x + "px";
+
+
+        /* COLLISION */
+
+        if (
+            collision(bird, obstacle.top) ||
+            collision(bird, obstacle.bottom)
+        ) {
+
+            endGame();
+            return;
+        }
+
+
+        /* SCORE */
+
+        if (
+            !obstacle.counted &&
+            obstacle.x +
+            obstacle.top.offsetWidth <
+            birdX
+        ) {
+
+            obstacle.counted = true;
+
+            score++;
+
+            scoreText.textContent =
+                "🏆 " + score;
+        }
+
+
+        /* SUPPRESSION */
+
+        if (
+            obstacle.x +
+            obstacle.top.offsetWidth <
+            -100
+        ) {
+
+            obstacle.top.remove();
+            obstacle.bottom.remove();
+
+            obstacles.splice(i, 1);
+        }
+    }
+
+
+    requestAnimationFrame(gameLoop);
+}
+
+
+/* =========================================
+   SAUVEGARDER SCORE
+========================================= */
+
+function saveScore() {
+
+    let scores =
+        JSON.parse(
+            localStorage.getItem(
+                "birdRunnerScores"
+            ) || "[]"
+        );
+
+
+    scores.push({
+        score: score,
+        time: Number(elapsed.toFixed(1))
+    });
+
+
+    scores.sort(function(a, b) {
+
+        return b.score - a.score;
+    });
+
+
+    scores =
+        scores.slice(0, 5);
+
+
+    localStorage.setItem(
+        "birdRunnerScores",
+        JSON.stringify(scores)
+    );
+}
+
+
+/* =========================================
+   AFFICHER SCORES
+========================================= */
+
+function showScores() {
+
+    let scores =
+        JSON.parse(
+            localStorage.getItem(
+                "birdRunnerScores"
+            ) || "[]"
+        );
+
+
+    scoresList.innerHTML = "";
+
+
+    if (scores.length === 0) {
+
+        scoresList.innerHTML =
+            "<p style='text-align:center'>" +
+            "Aucun score pour le moment 😄" +
+            "</p>";
+
+        return;
+    }
+
+
+    scores.forEach(function(item, index) {
+
+        const row =
+            document.createElement("div");
+
+        row.className = "scoreRow";
+
+        row.innerHTML =
+            "<span>#" +
+            (index + 1) +
+            "</span>" +
+
+            "<span>🏆 " +
+            item.score +
+            "</span>" +
+
+            "<span>⏱️ " +
+            item.time +
+            "s</span>";
+
+
+        scoresList.appendChild(row);
+    });
+}
+
+
+/* =========================================
+   EFFACER SCORES
+========================================= */
+
+clearScores.addEventListener("click", function(e) {
+
+    e.stopPropagation();
+
+    localStorage.removeItem(
+        "birdRunnerScores"
+    );
+
+    showScores();
+});
+
+
+/* =========================================
+   RECOMMENCER
+========================================= */
+
+restart.addEventListener("click", function(e) {
+
+    e.stopPropagation();
+
+    /* supprimer obstacles */
+
+    obstacles.forEach(function(obstacle) {
+
+        obstacle.top.remove();
+        obstacle.bottom.remove();
+    });
+
+    obstacles = [];
+
+
+    /* remettre à zéro */
+
+    birdY =
+        game.clientHeight * 0.45;
+
+    velocity = 0;
+
+    elapsed = 0;
+
+    score = 0;
+
+    speed = 2.5;
+
+    obstacleTimer = 0;
+
+    finished = false;
+
+    running = false;
+
+
+    bird.style.top =
+        birdY + "px";
+
+
+    timeText.textContent =
+        "⏱️ 0.0 s";
+
+    scoreText.textContent =
+        "🏆 0";
+
+
+    gameOver.style.display =
+        "none";
+
+    startMessage.style.display =
+        "block";
+});
+
+
+/* =========================================
+   INITIALISATION
+========================================= */
+
+function init() {
+
+    birdX =
+        game.clientWidth * 0.25;
+
+    birdY =
+        game.clientHeight * 0.45;
+
+
+    bird.style.left =
+        birdX + "px";
+
+    bird.style.top =
+        birdY + "px";
+
+
+    updateBirdColor();
+}
+
+
+window.addEventListener(
+    "resize",
+    init
+);
+
+init();
+
+</script>
+
+</body>
+  </html>
